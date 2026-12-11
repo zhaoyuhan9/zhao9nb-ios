@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: 下载工程源码
         run: |
@@ -44,7 +44,7 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: Zhao9NB 构建 #${{ github.run_number }}
-          body: 自动编译的未签名 IPA，用签名工具导入安装（免费 Apple ID 7 天）。
+          body: 自动编译的未签名 IPA，用签名工具导入安装。
           files: Zhao9NB-unsigned.ipa
 
       - name: 备份 Artifact
