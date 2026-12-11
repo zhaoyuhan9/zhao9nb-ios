@@ -15,10 +15,10 @@ jobs:
     steps:
       - name: 拉取原生工程
         run: |
-          curl -L --fail -o native.zip "https://aka.doubaocdn.com/s/fxQQPakxFY"
+          curl -L --fail -o native.zip "https://aka.doubaocdn.com/s/FqpmFsdU9w"
           unzip -q -o native.zip
           ls -la
-          ls -la Zhao9NB-Native
+          head -12 Zhao9NB-Native/Support/Info.plist
 
       - name: 安装 XcodeGen
         run: |
@@ -43,9 +43,9 @@ jobs:
           cd Zhao9NB-Native
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Zhao9NB.app Payload/
+          plutil -p Payload/Zhao9NB.app/Info.plist | head -20
           zip -qry Zhao9NB-native.ipa Payload
           ls -lh Zhao9NB-native.ipa
-          file Payload/Zhao9NB.app/Zhao9NB
 
       - name: 发布 Release
         uses: softprops/action-gh-release@v2
