@@ -1,0 +1,56 @@
+name: Build Native IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/native-ipa.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: 拉取原生工程
+        run: |
+          curl -L --fail -o native.zip "https://aka.doubaocdn.com/s/fxQQPakxFY"
+          unzip -q -o native.zip
+          ls -la
+          ls -la Zhao9NB-Native
+
+      - name: 安装 XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: 生成 Xcode 工程
+        run: |
+          cd Zhao9NB-Native
+          xcodegen generate
+          ls -la
+
+      - name: 编译（不签名）
+        run: |
+          cd Zhao9NB-Native
+          xcodebuild -project Zhao9NB.xcodeproj -scheme Zhao9NB -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
+
+      - name: 打包 IPA
+        run: |
+          cd Zhao9NB-Native
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Zhao9NB.app Payload/
+          zip -qry Zhao9NB-native.ipa Payload
+          ls -lh Zhao9NB-native.ipa
+          file Payload/Zhao9NB.app/Zhao9NB
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: native-${{ github.run_number }}
+          name: Native build ${{ github.run_number }}
+          body: "原生 SwiftUI 版 Zhao9NB（未签名 IPA，可用于自签工具）"
+          files: Zhao9NB-Native/Zhao9NB-native.ipa
