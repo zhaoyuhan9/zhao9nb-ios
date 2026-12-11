@@ -1,0 +1,54 @@
+name: build-ipa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: 下载工程源码
+        run: |
+          curl -L --fail -o src.zip "https://aka.doubaocdn.com/s/R0akIUighS"
+          unzip -q -o src.zip
+          ls -la
+
+      - name: 编译（不签名）
+        run: |
+          xcodebuild \
+            -project Zhao9NB-App/Zhao9NB.xcodeproj \
+            -scheme Zhao9NB \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: 打包成 IPA
+        run: |
+          mkdir -p Payload
+          cp -R "build/Build/Products/Release-iphoneos/Zhao9NB.app" Payload/
+          zip -qry Zhao9NB-unsigned.ipa Payload
+          rm -rf Payload
+          ls -lh Zhao9NB-unsigned.ipa
+
+      - name: 发布到 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Zhao9NB 构建 #${{ github.run_number }}
+          body: 自动编译的未签名 IPA，用签名工具导入安装（免费 Apple ID 7 天）。
+          files: Zhao9NB-unsigned.ipa
+
+      - name: 备份 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zhao9NB-unsigned-ipa
+          path: Zhao9NB-unsigned.ipa
