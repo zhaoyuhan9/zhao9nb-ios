@@ -16,7 +16,7 @@ jobs:
       - name: 拉取原生工程
         run: |
           for i in 1 2 3 4 5; do
-            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o native.zip "https://aka.doubaocdn.com/s/ZClFRtgbtt"; then
+            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o native.zip "https://aka.doubaocdn.com/s/OCatob3yi8"; then
               break
             fi
             echo "retry $i"; sleep 5
@@ -78,5 +78,5 @@ jobs:
         with:
           tag_name: native-${{ github.run_number }}
           name: Native build ${{ github.run_number }}
-          body: "全功能原生版 Zhao9NB（未签名 IPA，含注册）"
+          body: "全功能原生版 Zhao9NB（未签名 IPA，含注册与公告）"
           files: Zhao9NB-Native/Zhao9NB-native.ipa
