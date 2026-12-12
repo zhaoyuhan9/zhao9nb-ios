@@ -15,9 +15,10 @@ jobs:
     steps:
       - name: 拉取原生工程
         run: |
-          curl -L --fail -o native.zip "https://aka.doubaocdn.com/s/17cHxMY9HX"
+          curl -L --fail -o native.zip "https://aka.doubaocdn.com/s/ShtfVCu7ep"
           unzip -q -o native.zip
           ls -la Zhao9NB-Native
+          strings Zhao9NB-Native/Zhao9NB/Core/Config.swift | grep xo.je
 
       - name: 安装 XcodeGen
         run: |
