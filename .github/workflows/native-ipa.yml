@@ -32,20 +32,35 @@ jobs:
           xcodegen generate
 
       - name: 编译（不签名）
+        id: build
+        continue-on-error: true
         run: |
           cd Zhao9NB-Native
-          xcodebuild -project Zhao9NB.xcodeproj -scheme Zhao9NB -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/build.log | tail -40
+          set +e
+          xcodebuild -project Zhao9NB.xcodeproj -scheme Zhao9NB -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build > /tmp/build.log 2>&1
+          code=$?
+          echo "exit=$code"
+          grep -E "error:" /tmp/build.log | head -80 > /tmp/errors.txt || true
+          if [ ! -s /tmp/errors.txt ]; then tail -40 /tmp/build.log > /tmp/errors.txt; fi
+          exit 0
 
-      - name: 上传编译日志
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: 发布错误日志
+        if: steps.build.outcome == 'failure' || hashFiles('/tmp/errors.txt') == ''
+        uses: softprops/action-gh-release@v2
         with:
-          name: build-log
-          path: /tmp/build.log
+          tag_name: errors-${{ github.run_number }}
+          name: errors ${{ github.run_number }}
+          body: "build failed, see errors.txt"
+          files: /tmp/errors.txt
+
+      - name: 检查产物
+        run: |
+          ls -la Zhao9NB-Native/build/Build/Products/Release-iphoneos/Zhao9NB.app || true
 
       - name: 打包 IPA
         run: |
           cd Zhao9NB-Native
+          test -f build/Build/Products/Release-iphoneos/Zhao9NB.app/Zhao9NB
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Zhao9NB.app Payload/
           zip -qry Zhao9NB-native.ipa Payload
