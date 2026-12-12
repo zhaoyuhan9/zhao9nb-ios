@@ -15,8 +15,15 @@ jobs:
     steps:
       - name: 拉取原生工程
         run: |
-          curl -L --fail -o native.zip "https://aka.doubaocdn.com/s/Bz6OXyOlOH"
+          for i in 1 2 3 4 5; do
+            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o native.zip "https://aka.doubaocdn.com/s/Bz6OXyOlOH"; then
+              break
+            fi
+            echo "retry $i"; sleep 5
+          done
+          ls -lh native.zip
           unzip -q -o native.zip
+          ls Zhao9NB-Native
 
       - name: 安装 XcodeGen
         run: |
