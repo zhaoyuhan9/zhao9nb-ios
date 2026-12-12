@@ -17,7 +17,6 @@ jobs:
         run: |
           curl -L --fail -o native.zip "https://aka.doubaocdn.com/s/WIUVAFH4OV"
           unzip -q -o native.zip
-          ls -la Zhao9NB-Native/Zhao9NB/Views
 
       - name: 安装 XcodeGen
         run: |
@@ -39,25 +38,25 @@ jobs:
           set +e
           xcodebuild -project Zhao9NB.xcodeproj -scheme Zhao9NB -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build > /tmp/build.log 2>&1
           code=$?
-          echo "exit=$code"
-          grep -E "error:" /tmp/build.log | head -80 > /tmp/errors.txt || true
+          grep -E "error:" /tmp/build.log | head -80 > /tmp/errors.txt
           if [ ! -s /tmp/errors.txt ]; then tail -40 /tmp/build.log > /tmp/errors.txt; fi
-          exit 0
+          exit $code
 
       - name: 发布错误日志
-        if: steps.build.outcome == 'failure' || hashFiles('/tmp/errors.txt') == ''
+        if: steps.build.outcome == 'failure'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: errors-${{ github.run_number }}
           name: errors ${{ github.run_number }}
-          body: "build failed, see errors.txt"
+          body: "build failed"
           files: /tmp/errors.txt
 
-      - name: 检查产物
-        run: |
-          ls -la Zhao9NB-Native/build/Build/Products/Release-iphoneos/Zhao9NB.app || true
+      - name: 确认失败
+        if: steps.build.outcome == 'failure'
+        run: exit 1
 
       - name: 打包 IPA
+        if: steps.build.outcome == 'success'
         run: |
           cd Zhao9NB-Native
           test -f build/Build/Products/Release-iphoneos/Zhao9NB.app/Zhao9NB
@@ -67,6 +66,7 @@ jobs:
           ls -lh Zhao9NB-native.ipa
 
       - name: 发布 Release
+        if: steps.build.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: native-${{ github.run_number }}
