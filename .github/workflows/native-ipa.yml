@@ -15,7 +15,7 @@ jobs:
     steps:
       - name: 拉取原生工程
         run: |
-          curl -L --fail -o native.zip "https://aka.doubaocdn.com/s/WIUVAFH4OV"
+          curl -L --fail -o native.zip "https://aka.doubaocdn.com/s/Bz6OXyOlOH"
           unzip -q -o native.zip
 
       - name: 安装 XcodeGen
