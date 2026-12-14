@@ -1,5 +1,5 @@
 name: Build BlockWorld IPA
-# v1.4：每面都有材质 + 隐藏方块 + 红石 + 命令方块模式/延迟
+# retry r6 — v1.4
 
 on:
   workflow_dispatch:
