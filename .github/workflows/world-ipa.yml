@@ -1,5 +1,5 @@
 name: Build BlockWorld IPA
-# retry trigger r4
+# retry trigger r5
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
           done
           ls -lh world.zip
           unzip -q -o world.zip
-          ls BlockWorld App 2>/dev/null || ls BlockWorld
+          ls BlockWorld
 
       - name: 安装 XcodeGen
         run: |
