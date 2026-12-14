@@ -1,5 +1,5 @@
 name: Build BlockWorld IPA
-# retry trigger r5
+# v1.4：每面都有材质 + 隐藏方块 + 红石 + 命令方块模式/延迟
 
 on:
   workflow_dispatch:
@@ -17,7 +17,7 @@ jobs:
       - name: 拉取工程
         run: |
           for i in 1 2 3 4 5; do
-            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o world.zip "https://aka.doubaocdn.com/s/LIga7VtJMW"; then
+            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o world.zip "https://aka.doubaocdn.com/s/z1ZI2f8NNT"; then
               break
             fi
             echo "retry $i"; sleep 5
@@ -79,7 +79,7 @@ jobs:
         with:
           tag_name: world-${{ github.run_number }}
           name: BlockWorld build ${{ github.run_number }}
-          body: "方块世界 v1.3（真像素材质 + MC 式按键，离线）"
+          body: "方块世界 v1.4（每面材质 + 隐藏方块 + 红石 + 命令方块模式/延迟）"
           files: BlockWorld/BlockWorld.ipa
 
       - name: 兜底日志
