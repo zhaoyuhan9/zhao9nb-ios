@@ -1,0 +1,82 @@
+name: Build BlockWorld IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/world-ipa.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: 拉取工程
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o world.zip "https://aka.doubaocdn.com/s/UELsnKNWwN"; then
+              break
+            fi
+            echo "retry $i"; sleep 5
+          done
+          ls -lh world.zip
+          unzip -q -o world.zip
+          ls BlockWorld
+
+      - name: 安装 XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: 生成 Xcode 工程
+        run: |
+          cd BlockWorld
+          xcodegen generate
+
+      - name: 编译（不签名）
+        id: build
+        continue-on-error: true
+        run: |
+          cd BlockWorld
+          set +e
+          xcodebuild -project BlockWorld.xcodeproj -scheme BlockWorld -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build > /tmp/world.log 2>&1
+          code=$?
+          grep -E "error:" /tmp/world.log | head -80 > /tmp/werrors.txt
+          if [ ! -s /tmp/werrors.txt ]; then tail -40 /tmp/world.log > /tmp/werrors.txt; fi
+          exit $code
+
+      - name: 发布错误日志
+        if: steps.build.outcome == 'failure'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: world-errors-${{ github.run_number }}
+          name: world errors ${{ github.run_number }}
+          body: "build failed"
+          files: /tmp/werrors.txt
+
+      - name: 确认失败
+        if: steps.build.outcome == 'failure'
+        run: exit 1
+
+      - name: 打包 IPA
+        if: steps.build.outcome == 'success'
+        run: |
+          cd BlockWorld
+          test -f build/Build/Products/Release-iphoneos/BlockWorld.app/BlockWorld
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/BlockWorld.app Payload/
+          zip -qry BlockWorld.ipa Payload
+          ls -lh BlockWorld.ipa
+
+      - name: 发布 Release
+        if: steps.build.outcome == 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: world-${{ github.run_number }}
+          name: BlockWorld build ${{ github.run_number }}
+          body: "方块世界（单机方块小游戏，不连服务器，未签名 IPA）"
+          files: BlockWorld/BlockWorld.ipa
