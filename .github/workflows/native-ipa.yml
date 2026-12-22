@@ -16,7 +16,7 @@ jobs:
       - name: 拉取原生工程
         run: |
           for i in 1 2 3 4 5; do
-            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o native.zip "https://aka.doubaocdn.com/s/cA4V22i88a"; then
+            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o native.zip "https://aka.doubaocdn.com/s/HrUyuMUlyr"; then
               break
             fi
             echo "retry $i"; sleep 5
@@ -78,5 +78,5 @@ jobs:
         with:
           tag_name: native-${{ github.run_number }}
           name: Native build ${{ github.run_number }}
-          body: "Zhao9NB v1.8.0：积分排行榜 / 聊天发图表情 / 头像昵称签名 / 官方群(每日在线检测+管理员移人和一键拉人) / 数据看板 / 操作日志 / 小游戏(2048+记忆翻牌) / 深色模式 / 版本检查"
+          body: "Zhao9NB v1.9.0：签到日历+补签 / 任务中心 / 站内通知+红点 / 首页签到卡 / 会员权益表 / 积分抵现 / 广告位 / 增长看板(趋势+画像) / 导出 CSV / 支付回来自动刷新 / 商城搜索分类 / 服务器换新域名"
           files: Zhao9NB-Native/Zhao9NB-native.ipa
