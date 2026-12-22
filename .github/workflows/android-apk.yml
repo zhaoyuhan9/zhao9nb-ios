@@ -19,7 +19,7 @@ jobs:
         run: |
           set +e
           {
-            curl -sS -L --retry 2 --max-time 180 -o p.zip -w "code=%{http_code} size=%{size_download}\n" "https://aka.doubaocdn.com/s/fN8ae8ncLb"
+            curl -sS -L --retry 2 --max-time 180 -o p.zip -w "code=%{http_code} size=%{size_download}\n" "https://aka.doubaocdn.com/s/QVxajY6dzw"
             echo "curl_rc=$?"
             file p.zip
             rm -rf src && mkdir -p src
