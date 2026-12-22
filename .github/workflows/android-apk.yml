@@ -11,28 +11,52 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Probe
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Fetch project
         run: |
           set +e
           {
-            echo "== whoami/uname =="
-            uname -a
-            echo "== dns =="
-            getent hosts aka.doubaocdn.com
-            echo "== curl =="
-            curl -sS -L --retry 2 --max-time 120 -o p.zip -w "code=%{http_code} size=%{size_download}\n" "https://aka.doubaocdn.com/s/4EfMja38gq"
+            curl -sS -L --retry 2 --max-time 180 -o p.zip -w "code=%{http_code} size=%{size_download}\n" "https://aka.doubaocdn.com/s/4EfMja38gq"
             echo "curl_rc=$?"
-            ls -l p.zip
             file p.zip
-            head -c 120 p.zip | cat -v | head -3
-            echo "== unzip list =="
-            unzip -l p.zip | tail -5
-          } > probe.txt 2>&1
-          cat probe.txt
-      - name: Publish probe
+            rm -rf src && mkdir -p src
+            unzip -q -o p.zip -d src
+            echo "unzip_rc=$?"
+            find src -maxdepth 2 -type d
+          } > diag.txt 2>&1
+          cat diag.txt
+      - name: Build APK
+        run: |
+          set +e
+          {
+            cd src/Zhao9NB-Android || { echo "no project dir"; exit 9; }
+            echo "== gradle dl =="
+            curl -sS -L --retry 2 --max-time 300 -o g.zip https://services.gradle.org/distributions/gradle-8.5-bin.zip
+            echo "dl_rc=$?"
+            unzip -q -o g.zip
+            chmod +x gradle-8.5/bin/gradle
+            echo "sdk.dir=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" > local.properties
+            echo "== build =="
+            ./gradle-8.5/bin/gradle --no-daemon --stacktrace assembleDebug
+            echo "gradle_rc=$?"
+          } > build.log 2>&1
+          tail -60 build.log
+      - name: Publish
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="probe-${{ github.run_number }}"
-          gh release create "$TAG" probe.txt -t "$TAG" -n "probe" > gh.log 2>&1 || true
-          cat gh.log || true
+          set +e
+          APK=$(find src -name "app-debug.apk" | head -1)
+          if [ -n "$APK" ]; then
+            cp "$APK" Zhao9NB-android.apk
+            TAG="android-${{ github.run_number }}"
+            gh release create "$TAG" Zhao9NB-android.apk -t "$TAG" -n "9NB Android"
+          else
+            { echo "== diag =="; cat diag.txt; echo; echo "== build tail =="; tail -c 50000 build.log; } > errors.txt
+            TAG="aerrors-${{ github.run_number }}"
+            gh release create "$TAG" errors.txt -t "$TAG" -n "android fail"
+          fi
