@@ -16,7 +16,7 @@ jobs:
       - name: 拉取原生工程
         run: |
           for i in 1 2 3 4 5; do
-            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o native.zip "https://aka.doubaocdn.com/s/Gz0UaeLlbz"; then
+            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o native.zip "https://aka.doubaocdn.com/s/tLg2o4wHky"; then
               break
             fi
             echo "retry $i"; sleep 5
@@ -78,5 +78,5 @@ jobs:
         with:
           tag_name: native-${{ github.run_number }}
           name: Native build ${{ github.run_number }}
-          body: "Zhao9NB v1.9.6：注册邮箱验证改在 App 内完成，服务器不用改"
+          body: "Zhao9NB v1.9.7：注册验证码由服务器 SMTP 发给用户邮箱，管理员在 App 后台配置"
           files: Zhao9NB-Native/Zhao9NB-native.ipa
