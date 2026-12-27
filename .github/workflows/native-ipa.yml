@@ -16,7 +16,7 @@ jobs:
       - name: 拉取原生工程
         run: |
           for i in 1 2 3 4 5; do
-            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o native.zip "https://aka.doubaocdn.com/s/eP8mCkn3Pr"; then
+            if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o native.zip "https://aka.doubaocdn.com/s/KPXyrzJV4e"; then
               break
             fi
             echo "retry $i"; sleep 5
@@ -78,5 +78,5 @@ jobs:
         with:
           tag_name: native-${{ github.run_number }}
           name: Native build ${{ github.run_number }}
-          body: "Zhao9NB v1.9.8：新增网盘（500MB 免费 / 2 元 1GB 扩容 / 非会员 1MB每秒限速）"
+          body: "Zhao9NB v1.9.9：网盘密码分享 + 支付 MD5/RSA 双签名 + 上传改纯文件选择器"
           files: Zhao9NB-Native/Zhao9NB-native.ipa
