@@ -15,38 +15,46 @@ jobs:
     steps:
       - name: 拉取原生工程
         run: |
+          echo "step1 start" >> /tmp/diag.txt
           for i in 1 2 3 4 5; do
             if curl -L --fail --retry 3 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" -o native.zip "https://aka.doubaocdn.com/s/iU6wtph7Ro"; then
               break
             fi
-            echo "retry $i"; sleep 5
+            echo "retry $i" >> /tmp/diag.txt; sleep 5
           done
-          ls -lh native.zip
+          ls -lh native.zip >> /tmp/diag.txt 2>&1
           unzip -q -o native.zip
-          ls Zhao9NB-Native
+          ls Zhao9NB-Native >> /tmp/diag.txt 2>&1
+          echo "step1 ok" >> /tmp/diag.txt
 
       - name: 安装 XcodeGen
         run: |
+          echo "step2 start" >> /tmp/diag.txt
           if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
+            brew install xcodegen || { echo "brew install xcodegen FAILED" >> /tmp/diag.txt; exit 1; }
           fi
-          xcodegen --version
+          xcodegen --version >> /tmp/diag.txt 2>&1
+          echo "step2 ok" >> /tmp/diag.txt
 
       - name: 生成 Xcode 工程
         run: |
+          echo "step3 start" >> /tmp/diag.txt
           cd Zhao9NB-Native
-          xcodegen generate
+          xcodegen generate >> /tmp/diag.txt 2>&1 || { echo "xcodegen generate FAILED" >> /tmp/diag.txt; exit 1; }
+          echo "step3 ok" >> /tmp/diag.txt
 
       - name: 编译（不签名）
         id: build
         continue-on-error: true
         run: |
+          echo "step4 start" >> /tmp/diag.txt
           cd Zhao9NB-Native
           set +e
           xcodebuild -project Zhao9NB.xcodeproj -scheme Zhao9NB -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build > /tmp/build.log 2>&1
           code=$?
+          echo "xcodebuild exit=$code" >> /tmp/diag.txt
           grep -E "error:" /tmp/build.log | head -80 > /tmp/errors.txt
-          if [ ! -s /tmp/errors.txt ]; then tail -40 /tmp/build.log > /tmp/errors.txt; fi
+          if [ ! -s /tmp/errors.txt ]; then tail -60 /tmp/build.log > /tmp/errors.txt; fi
           exit $code
 
       - name: 发布错误日志
@@ -58,8 +66,18 @@ jobs:
           body: "build failed"
           files: /tmp/errors.txt
 
+      - name: 诊断
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: diag-${{ github.run_number }}
+          name: diag ${{ github.run_number }}
+          body: "diag"
+          files: /tmp/diag.txt
+          fail_on_unmatched_files: false
+
       - name: 确认失败
-        if: steps.build.outcome == 'failure'
+        if: steps.build.outcome == 'failure' || failure()
         run: exit 1
 
       - name: 打包 IPA
